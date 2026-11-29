@@ -1,0 +1,5 @@
+language core;
+
+fn identity(n : Nat) -> Nat {
+  return n
+}

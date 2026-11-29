@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+. ./tests/check.sh
+
+check list-expected ok 'extend with #lists; fn main(n : Nat) -> [Nat] { return [n, 0, succ(n)] }'
+check list-inferred ok 'extend with #lists, #let-bindings; fn main(n : Nat) -> [Bool] { return let xs = [true, false] in xs }'
+check list-mixed ERROR_UNEXPECTED_TYPE_FOR_EXPRESSION 'extend with #lists, #let-bindings; fn main(n : Nat) -> Nat { return let xs = [0, false] in n }'
+check list-contextual-element ok 'extend with #lists, #sum-types; fn main(n : Nat) -> [Nat + Bool] { return [inl(n), inr(false)] }'
+check list-ascribed-empty ok 'extend with #lists, #type-ascriptions; fn main(n : Nat) -> [Nat] { return [] as [Nat] }'
+check list-ambiguous ERROR_AMBIGUOUS_LIST 'extend with #lists, #let-bindings; fn main(n : Nat) -> Nat { return let xs = [] in n }'
+check list-nested ok 'extend with #lists; fn main(n : Nat) -> [[Nat]] { return [[], [n]] }'
+check list-variable-type ERROR_UNEXPECTED_TYPE_FOR_EXPRESSION 'extend with #lists; fn main(xs : [Nat]) -> [Bool] { return xs }'
+check list-type-disabled 'list type requires the #lists extension' 'fn main(xs : [Nat]) -> Nat { return 0 }'
+check list-value-disabled 'list requires the #lists extension' 'fn main(n : Nat) -> Nat { return [] }'
+
+check cons-infer ok 'extend with #lists, #let-bindings; fn main(n : Nat) -> [Nat] { return let xs = cons(0, []) in xs }'
+check cons-tail-variable ok 'extend with #lists; fn main(xs : [Bool]) -> [Bool] { return cons(false, xs) }'
+check cons-context ok 'extend with #lists, #sum-types; fn main(n : Nat) -> [Nat + Bool] { return cons(inl(n), [inr(false)]) }'
+check cons-wrong-head ERROR_UNEXPECTED_TYPE_FOR_EXPRESSION 'extend with #lists; fn main(xs : [Nat]) -> [Nat] { return cons(false, missing) }'
+check cons-mixed-tail ERROR_UNEXPECTED_TYPE_FOR_EXPRESSION 'extend with #lists, #let-bindings; fn main(bs : [Bool]) -> Nat { return let xs = cons(0, bs) in 0 }'
+check cons-scalar-tail ERROR_UNEXPECTED_TYPE_FOR_EXPRESSION 'extend with #lists; fn main(n : Nat) -> [Nat] { return cons(n, n) }'
+check list-unexpected ERROR_UNEXPECTED_LIST 'extend with #lists; fn main(n : Nat) -> Nat { return [missing] }'
+check cons-unexpected ERROR_UNEXPECTED_LIST 'extend with #lists; fn main(n : Nat) -> Nat { return cons(missing, absent) }'
+check cons-disabled 'list requires the #lists extension' 'fn main(n : Nat) -> Nat { return cons(n, n) }'
+
+check list-head ok 'extend with #lists; fn main(xs : [Nat]) -> Nat { return List::head(xs) }'
+check list-tail ok 'extend with #lists; fn main(xs : [Nat]) -> [Nat] { return List::tail(xs) }'
+check list-isempty ok 'extend with #lists; fn main(xs : [Nat]) -> Bool { return List::isempty(xs) }'
+check list-head-number ERROR_NOT_A_LIST 'extend with #lists; fn main(n : Nat) -> Nat { return List::head(n) }'
+check list-tail-number ERROR_NOT_A_LIST 'extend with #lists; fn main(n : Nat) -> Nat { return List::tail(n) }'
+check list-isempty-number ERROR_NOT_A_LIST 'extend with #lists; fn main(n : Nat) -> Bool { return List::isempty(n) }'
+check list-head-nested ok 'extend with #lists; fn main(xs : [[Bool]]) -> [Bool] { return List::head(List::tail(xs)) }'
+check list-isempty-ascribed ok 'extend with #lists, #type-ascriptions; fn main(n : Nat) -> Bool { return List::isempty([] as [Nat]) }'
+check list-operand-error ERROR_UNDEFINED_VARIABLE 'extend with #lists; fn main(n : Nat) -> Bool { return List::isempty(missing) }'
+check list-head-disabled 'List::head requires the #lists extension' 'fn main(n : Nat) -> Nat { return List::head(n) }'
+check list-tail-disabled 'List::tail requires the #lists extension' 'fn main(n : Nat) -> Nat { return List::tail(n) }'
+check list-isempty-disabled 'List::isempty requires the #lists extension' 'fn main(n : Nat) -> Bool { return List::isempty(n) }'

@@ -1,0 +1,7 @@
+language core;
+extend with #unit-type, #pairs;
+extend with #let-bindings;
+
+fn main(n : Nat) -> Nat {
+  return n
+}

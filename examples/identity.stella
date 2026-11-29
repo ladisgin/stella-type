@@ -1,0 +1,6 @@
+language core;
+
+/* Return the argument unchanged. */
+fn main(n : Nat) -> Nat {
+  return n
+}

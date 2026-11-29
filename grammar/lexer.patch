@@ -1,0 +1,24 @@
+--- Stella.l
++++ Stella.l
+@@ -8,2 +8,6 @@
+ %{
++#include <cerrno>
++#include <climits>
++#include <cstdlib>
++#include <stdexcept>
+ #include "Absyn.H"
+@@ -125,2 +129,3 @@
+ <COMMENT>"*/" BEGIN INITIAL;
++<COMMENT><<EOF>> throw std::runtime_error("unterminated block comment");
+ <COMMENT>.    /* skip */;
+@@ -131,3 +136,9 @@
+ <INITIAL>\<0x(A|B|C|D|E|F|a|b|c|d|e|f|{DIGIT})+\>    	 yylval->_string = strdup(yytext); return T_MemoryAddress;
+-<INITIAL>{DIGIT}+      	 yylval->_int = atoi(yytext); return _INTEGER_;
++<INITIAL>{DIGIT}+      	 {
++  errno = 0;
++  const long value = std::strtol(yytext, 0, 10);
++  // Stella integers are nonnegative. Reserve -1 for magnitudes outside the AST range.
++  yylval->_int = (errno == ERANGE || value > INT_MAX) ? -1 : static_cast<int>(value);
++  return _INTEGER_;
++}
+ <INITIAL>[ \t\r\n\f]      	 /* ignore white space. */;
